@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoteSeguro · Inventario por lotes</title>
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="login" hidden>
+    <form id="form-login" class="tarjeta">
+      <h1><img src="icono.svg" alt="" width="30" height="30"> LoteSeguro</h1>
+      <p class="tenue">Inventario por lotes con cumplimiento normativo</p>
+      <label>Usuario <input name="usuario" autocomplete="username" required></label>
+      <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="mal" role="alert"></p>
+      <button class="primario">Entrar</button>
+      <p class="tenue chico">Demostración: <b>ana.almacen</b>, <b>caro.calidad</b>, <b>sam.supervisor</b>, <b>sofi.supervisor</b>, <b>admin</b> o <b>alex.auditor</b>. Contraseña: <b>Demo#2026</b></p>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header>
+      <strong><img src="icono.svg" alt="" width="22" height="22"> LoteSeguro</strong>
+      <nav id="menu" aria-label="Principal">
+        <a href="#tablero">Existencias</a>
+        <a href="#salida" data-permiso="salidas.solicitar">Salida de mercancía</a>
+        <a href="#salidas">Pedidos</a>
+        <a href="#lotes">Lotes</a>
+        <a href="#entrada" data-permiso="entradas.registrar">Entrada</a>
+        <a href="#kardex">Kardex</a>
+        <a href="#cumplimiento">Cumplimiento</a>
+        <a href="#maestros">Maestros</a>
+        <a href="#auditoria" data-permiso="auditoria.ver">Bitácora</a>
+        <a href="#reingenieria">Antes y después</a>
+        <a href="#componentes">Componentes</a>
+      </nav>
+      <div class="sesion"><span id="quien"></span><button id="salir">Salir</button></div>
+    </header>
+    <main id="vista" tabindex="-1"></main>
+  </div>
+
+  <dialog id="dialogo">
+    <form method="dialog">
+      <h2 id="d-titulo"></h2>
+      <p id="d-texto"></p>
+      <div id="d-campos"></div>
+      <div class="acciones"><button value="no" formnovalidate>Cancelar</button><button value="si" class="primario" id="d-ok"></button></div>
+    </form>
+  </dialog>
+  <div id="aviso" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
