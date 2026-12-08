@@ -1,0 +1,15 @@
+{
+  "name": "loteseguro",
+  "version": "2.0.0",
+  "description": "LoteSeguro: control de inventario por lotes con salida segura de mercancía y cumplimiento normativo",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node src/server.js",
+    "semilla": "node tools/semilla.js",
+    "test": "node --test",
+    "certificar": "node tools/certificacion.js",
+    "legacy:comparar": "node tools/comparar-legacy.js"
+  }
+}
