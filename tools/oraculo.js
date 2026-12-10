@@ -1,7 +1,5 @@
-/**
- * ORÁCULO: segunda implementación de la caja negra de SolicitarSalida, escrita a partir
- * de la tabla R0–R7 y sin usar código de src/componentes. Sirve para juzgar las respuestas.
- */
+// Oráculo: otra versión de las reglas R0 a R7, escrita aparte y sin usar el código
+// del sistema. La certificación compara contra esto para saber si una respuesta es correcta.
 const dias = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
 export function esperadoSalida({ lotes, salidas, clientes, materiales }, e, hoy) {
@@ -14,7 +12,7 @@ export function esperadoSalida({ lotes, salidas, clientes, materiales }, e, hoy)
   if (!c.activo) return r('DENEGADO');
   if (e.temperatura > m.tempMax || e.temperatura < m.tempMin) return r('DENEGADO');
   const utiles = lotes.filter((l) => l.materialId === m.id && l.stock.libre > 0 && l.estadoCalidad === 'APROBADO' && !l.retirado && dias(hoy, l.caducidad) >= m.margenDias);
-  // Selección por mínimo repetido (no por ordenamiento, como hace el sistema)
+  // Busca el que caduca antes una y otra vez, en vez de ordenar como el sistema
   const asignacion = [];
   let falta = e.cantidad;
   while (falta > 0 && utiles.length) {

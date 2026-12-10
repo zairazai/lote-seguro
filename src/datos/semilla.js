@@ -1,4 +1,4 @@
-/** Datos de demostración. Empresas, personas, RFC y precios son ficticios; las fechas son relativas a hoy. */
+// Datos de prueba. Todo es ficticio y las fechas se calculan a partir de hoy.
 import { sumarDias } from '../dominio/fechas.js';
 
 export const PASSWORD_DEMO = 'Demo#2026';
@@ -41,7 +41,7 @@ export function sembrar({ seguridad, maestros, inventario, salidas, reloj }) {
   const cli = CLIENTES.map(([nombre, rfc]) => maestros.registrarCliente({ nombre, rfc, telefono: '668-000-0000' }, 'semilla'));
   maestros.cambiarCliente(cli[3].id, false, 'semilla');
 
-  // Las entradas se registran en orden cronológico
+  // Se capturan de la más antigua a la más reciente
   const orden = LOTES.map((l, i) => ({ l, i })).sort((a, b) => b.l[3] - a.l[3]);
   for (const { l: [m, p, cantidad, hace, caduca, decision], i } of orden) {
     reloj.fijar(sumarDias(hoy, -hace));

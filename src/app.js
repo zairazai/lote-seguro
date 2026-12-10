@@ -1,7 +1,5 @@
-/**
- * Raíz de composición: ensambla los componentes mediante sus interfaces.
- * Ningún componente crea a otro, así que cualquiera puede reemplazarse.
- */
+// Aquí se arman todos los componentes. Cada uno recibe lo que necesita
+// y ninguno crea a otro, así se puede cambiar una pieza sin tocar las demás.
 import { crearReloj } from './dominio/fechas.js';
 import { RepositorioMemoria } from './persistencia/repositorioMemoria.js';
 import { crearAuditoria, ficha as fAud } from './componentes/auditoria/index.js';

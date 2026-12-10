@@ -9,14 +9,9 @@ Control de inventario por lotes, con la lógica de movimientos de un ERP, salida
 
 LoteSeguro no es un producto de SAP ni usa su software; adopta la numeración usual de sus movimientos. La empresa, los clientes y los precios de la demostración son ficticios.
 
-## Integrantes
+## Autora
 
-| Integrante | Rol |
-|---|---|
-| _Completar_ | Líder y especificación (U1) |
-| _Completar_ | Calidad y pruebas (U2) |
-| _Completar_ | Arquitectura (U3) |
-| _Completar_ | Reingeniería y cumplimiento (U4 y U5) |
+Zaira Ramos
 
 ## Instalar y ejecutar
 
@@ -61,7 +56,7 @@ npm run legacy:comparar  # los mismos casos contra el legacy de ejemplo
 src/    dominio, componentes, persistencia, legacy de ejemplo, interfaz web y servidor
 tests/  pruebas ejecutables
 tools/  certificación, oráculo, comparación y datos de demostración
-docs/   capítulos, documento técnico en Word, evidencias, guía y Wiki
+docs/   capítulos, documento técnico en Word, evidencias y Wiki
 ```
 
 ## Roadmap y responsabilidad

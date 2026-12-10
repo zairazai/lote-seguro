@@ -1,4 +1,4 @@
-/** U1 y U2: casos de caja negra y contratos del módulo crítico SALIDAS. */
+// Casos de caja negra y pruebas del contrato de la salida de mercancía
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CASOS, HOY, ejecutarModerno, prepararEscenario } from '../src/verificacion/casosCajaNegra.js';
@@ -68,7 +68,7 @@ test('CT-05 Las postcondiciones detectan asignaciones incorrectas', () => {
 test('CT-06 Si se viola un invariante, la operación completa se revierte', () => {
   const { sistema: s, entrada, loteIds } = prepararEscenario(CASOS[0]);
   const l = s.inventario.obtenerLote(loteIds[0]);
-  s.repo.guardar('lotes', { ...l, stock: { ...l.stock, libre: 101 } }); // alteración fuera del kardex
+  s.repo.guardar('lotes', { ...l, stock: { ...l.stock, libre: 101 } }); // se altera sin pasar por el kardex
   const antes = JSON.stringify(s.repo.instantanea());
   assert.throws(() => s.salidas.solicitarSalida(entrada, 'x'), /Violación de contrato.*I2.*I5/);
   assert.equal(JSON.stringify(s.repo.instantanea()), antes);

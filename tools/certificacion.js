@@ -1,9 +1,6 @@
-/**
- * U2.4 · Certificación estadística por perfil de uso.
- *   npm run certificar              5 000 casos, semilla 2026
- *   npm run certificar -- 2000 7    2 000 casos, semilla 7
- * El perfil y el tiempo por operación son supuestos del proyecto, no mediciones de una empresa.
- */
+// Certificación estadística (U2): operaciones al azar según el perfil de uso.
+// npm run certificar → 5 000 casos · npm run certificar -- 2000 7 → otros casos y semilla
+// El perfil y los 3 minutos por operación son supuestos, no datos de una empresa real.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +30,7 @@ const VIDA = { 'MAT-000001': 21, 'MAT-000002': 45, 'MAT-000003': 365, 'MAT-00000
 const legacy = { casos: 0, fallos: 0 };
 let folio = 0, lp = 0;
 
-/** Cada operación devuelve null si fue correcta o la descripción del fallo. */
+// Cada operación regresa null si salió bien, o el texto del fallo
 const OPS = {
   SolicitarSalida() {
     const m = elegir(todos('materiales'));
@@ -116,7 +113,7 @@ for (let i = 1; i <= N; i++) {
 const fallos = Object.values(stats).reduce((x, y) => x + y.fallos, 0);
 const horas = (N * MINUTOS) / 60;
 const R = 1 - fallos / N;
-const mtbf = fallos ? horas / fallos : horas / 3; // sin fallos: límite inferior al 95 % (regla del tres)
+const mtbf = fallos ? horas / fallos : horas / 3; // sin fallos se usa la regla del tres (95 %)
 const certificado = mtbf >= 24;
 const d = stats.SolicitarSalida;
 const texto = [

@@ -2,12 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { RepositorioMemoria } from './repositorioMemoria.js';
 
-/**
- * Componente PERSISTENCIA — implementación en archivo JSON.
- * Misma interfaz IRepositorio que RepositorioMemoria; escribe de forma
- * atómica (archivo temporal + rename) para no corromper el inventario
- * si el proceso se interrumpe a mitad de una escritura.
- */
+// Guarda todo en un archivo JSON. Primero escribe un temporal y luego lo renombra,
+// para no dejar el archivo a medias si el programa se cierra de golpe.
 export class RepositorioJson extends RepositorioMemoria {
   constructor(rutaArchivo) {
     super();
@@ -22,7 +18,7 @@ export class RepositorioJson extends RepositorioMemoria {
   }
 
   alCambiar() {
-    if (this.enTransaccion) return; // se persiste una sola vez al confirmar
+    if (this.enTransaccion) return; // se guarda una sola vez, al terminar la transacción
     fs.mkdirSync(path.dirname(this.ruta), { recursive: true });
     const tmp = `${this.ruta}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(this.datos, null, 2), 'utf8');

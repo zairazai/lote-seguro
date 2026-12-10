@@ -1,4 +1,4 @@
-/** Utilidades de fechas ISO (YYYY-MM-DD) en UTC, sin dependencias. */
+// Fechas en formato AAAA-MM-DD
 
 const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const MS_DIA = 86_400_000;
@@ -11,7 +11,7 @@ export function esFechaValida(iso) {
 
 const cacheSuma = new Map();
 
-/** Suma días a una fecha ISO (memorizada: se usa al verificar invariantes en cada transacción). */
+// Se guarda en caché porque se llama muchas veces al revisar invariantes
 export function sumarDias(iso, dias) {
   const clave = `${iso}|${dias}`;
   let r = cacheSuma.get(clave);
@@ -25,7 +25,7 @@ export function sumarDias(iso, dias) {
   return r;
 }
 
-/** Días transcurridos de `desde` a `hasta` (hasta - desde). */
+// Días entre dos fechas
 export function diferenciaDias(desde, hasta) {
   return Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / MS_DIA);
 }
@@ -38,11 +38,8 @@ export function edadEnAnios(fechaNacimiento, hoy) {
   return edad;
 }
 
-/**
- * Reloj inyectable: permite fijar "hoy" en pruebas y en la certificación
- * (la caja negra depende del estado, y la fecha es parte del estado).
- */
-/** Fecha de hoy según el reloj LOCAL del servidor (no UTC: en Sinaloa, UTC−7, cambiaría de día a las 17:00). */
+// Reloj que se puede fijar en una fecha, para que las pruebas den siempre lo mismo
+// Fecha local. Con UTC, en Sinaloa el día cambiaría a las 5 de la tarde
 export function hoyLocal(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }

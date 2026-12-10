@@ -1,4 +1,4 @@
-/* Interfaz web de LoteSeguro. Sólo presenta datos: las reglas viven en src/componentes. */
+// Interfaz web. Aquí no hay reglas de negocio, solo se muestran datos y se llama a la API.
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista');
 let sesion = null;
@@ -31,7 +31,7 @@ function avisar(texto, error = false) {
   avisar.t = setTimeout(() => { a.hidden = true; }, 5000);
 }
 
-/** Ejecuta una acción, avisa el resultado y refresca la vista. */
+// Hace la acción, muestra el aviso y recarga la pantalla
 async function hacer(accion, exito) {
   try {
     const r = await accion();

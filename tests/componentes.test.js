@@ -1,4 +1,4 @@
-/** U3 y U5: inventario, kardex, trazabilidad, cumplimiento, seguridad y reingeniería. */
+// Pruebas de los demás componentes y de la comparación con el sistema viejo
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearSistema } from '../src/app.js';

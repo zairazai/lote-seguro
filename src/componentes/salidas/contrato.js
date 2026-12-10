@@ -1,9 +1,5 @@
-/**
- * Contrato del módulo crítico SALIDAS.
- *   U1: esquema Z SolicitarSalida, postcondiciones e invariantes (docs/01-especificacion-Z.md)
- *   U2: caja negra R0–R7 y caja clara (docs/02-sala-limpia.md)
- *   U3: contrato del componente (docs/03-componentes.md)
- */
+// Reglas de la salida de mercancía. Aquí está pasada a código la especificación Z
+// (docs/01-especificacion-Z.md): las reglas R0 a R7, las postcondiciones y los invariantes.
 import { CALIDAD, ESTADO_SALIDA, POLITICA, RESPUESTA, STOCK } from '../../dominio/tipos.js';
 import { ViolacionContrato } from '../../dominio/errores.js';
 import { esApto } from '../inventario/index.js';
@@ -21,7 +17,7 @@ export const REGLAS = Object.freeze({
   R7: { respuesta: OK, texto: 'en otro caso → OK_CONTABILIZADA (asignación FEFO)' },
 });
 
-/** Reparte n entre los lotes aptos, ya ordenados por caducidad. */
+// Toma la cantidad de los lotes en orden, hasta completarla
 export function asignarFefo(aptos, n) {
   const asignacion = [];
   let falta = n;
@@ -34,41 +30,39 @@ export function asignarFefo(aptos, n) {
   return asignacion;
 }
 
-/** CAJA CLARA: función pura. El orden de los pasos forma parte de la especificación. */
+// Decide la respuesta sin modificar nada (caja clara).
+// El orden importa: primero lo que es error y al final lo que se autoriza.
 export function evaluarSalida(ctx) {
   const { cliente, material, cantidad: n, temperatura: t, aptos } = ctx;
   const salida = (regla, motivo, asignacion = []) => ({ regla, respuesta: REGLAS[regla].respuesta, motivo, asignacion });
-  // 1. Estado del folio
+  // R0: el folio ya se usó
   if (ctx.folioDuplicado) return salida('R0', 'El folio del pedido ya fue procesado');
-  // 2. Cliente
+  // R1: el cliente no existe
   if (!cliente) return salida('R1', 'El cliente no está registrado');
-  // 3. Validez de la entrada
+  // R2: datos mal capturados
   if (!material) return salida('R2', 'El material no está registrado');
   if (!Number.isInteger(n) || n < 1 || n > POLITICA.MAX_POR_SALIDA) return salida('R2', `La cantidad debe ser un entero entre 1 y ${POLITICA.MAX_POR_SALIDA}`);
   if (!Number.isFinite(t)) return salida('R2', 'La temperatura del vehículo es obligatoria');
-  // 4. Cliente bloqueado
+  // R3: cliente bloqueado
   if (!cliente.activo) return salida('R3', 'El cliente está bloqueado');
-  // 5. Cadena de frío
+  // R4: el vehículo no mantiene la temperatura del producto
   if (t < material.tempMin || t > material.tempMax) {
     return salida('R4', `Vehículo a ${t} °C: ${material.descripcion} requiere de ${material.tempMin} a ${material.tempMax} °C`);
   }
-  // 6. Existencias aptas
+  // R5: no alcanza lo que se puede entregar
   const disponible = aptos.reduce((a, l) => a + l.stock.libre, 0);
   if (disponible < n) return salida('R5', `Stock apto insuficiente: ${disponible} de ${n} solicitadas`);
   const asignacion = asignarFefo(aptos, n);
-  // 7. Importe alto: decide una persona distinta
+  // R6: arriba de $50,000 lo tiene que autorizar otra persona
   const importe = n * material.costo;
   if (importe > POLITICA.IMPORTE_AUTORIZACION) return salida('R6', `Importe de $${importe}: requiere autorización de un supervisor`, asignacion);
-  // 8. Contabilizar
+  // R7: todo bien, sale por 601
   return salida('R7', `Salida contabilizada: ${n} unidad(es) de ${material.descripcion}`, asignacion);
 }
 
-/**
- * POST-1 respuesta negativa ⇒ asignación vacía
- * POST-2 respuesta positiva ⇒ Σ asignado = n? ∧ ∀ lote · 0 < asignado ≤ libre
- * POST-3 todo lote asignado es apto y del material pedido
- * POST-4 FEFO: si queda saldo en un lote apto, no se asignó ninguno que caduque después
- */
+// Se revisa el resultado antes de guardarlo:
+// POST-1 si se niega, no sale nada · POST-2 sale justo lo pedido, sin pasarse del stock
+// POST-3 todos los lotes sirven · POST-4 no se tocó un lote si había otro que caducaba antes
 export function verificarPostcondiciones(ctx, r, hoy) {
   const fallo = (m) => { throw new ViolacionContrato(m); };
   if ([ERROR, DENEGADO].includes(r.respuesta)) return r.asignacion.length ? fallo('POST-1: una negativa no entrega mercancía') : true;
@@ -89,15 +83,10 @@ export function verificarPostcondiciones(ctx, r, hoy) {
   return true;
 }
 
-/**
- * Invariantes del esquema ALMACEN. Devuelve la lista de violaciones.
- * I1 ∀ l, k · stock(l, k) ∈ ℕ
- * I2 conservación: recibida(l) = Σ stock(l, k)
- * I3 stock(l, reservada) = Σ asignado a l en salidas EN_ESPERA
- * I4 stock libre, reservado o entregado ⇒ lote APROBADO por calidad
- * I5 stock(l, k) = saldo del kardex (inventario perpetuo)
- * I6 toda salida autorizada tiene autorizador ≠ solicitante
- */
+// Lo que siempre debe cumplirse. Regresa la lista de lo que falle (vacía si todo está bien).
+// I1 nada negativo · I2 lo recibido es la suma de todos los tipos de stock
+// I3 lo reservado coincide con las salidas en espera · I4 nada utilizable sin aprobación
+// I5 el stock cuadra con el kardex · I6 nadie autoriza su propia salida
 export function verificarInvariantes(repo, kardex) {
   const v = [];
   const saldos = kardex.saldos();

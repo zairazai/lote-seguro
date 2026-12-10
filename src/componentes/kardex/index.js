@@ -1,11 +1,6 @@
-/**
- * Componente KARDEX: inventario perpetuo.
- * Es el ÚNICO que cambia cantidades. Cada cambio deja un documento de material.
- *
- * mover(loteId, codigo, cantidad, actor, referencia)
- *   PRE : codigo ∈ MOVIMIENTO ∧ cantidad ∈ ℕ₁ ∧ stock(lote, de(codigo)) ≥ cantidad
- *   POST: stock'(de) = stock(de) − cantidad ∧ stock'(a) = stock(a) + cantidad ∧ #movimientos' = #movimientos + 1
- */
+// Kardex: el único lugar donde cambian las cantidades.
+// Cada movimiento pasa stock de un tipo a otro y deja su documento, así el
+// inventario es perpetuo (LISR art. 76, fr. XIV). No se permite dejar negativos.
 import { MOVIMIENTOS, STOCK } from '../../dominio/tipos.js';
 import { exigir } from '../../dominio/errores.js';
 import { nombreActor } from '../auditoria/index.js';
@@ -31,7 +26,7 @@ export function crearKardex({ repo, reloj }) {
     });
   }
 
-  /** Reconstruye el stock de cada lote sólo a partir de los documentos. */
+  // Recalcula el stock de cada lote sumando solo los movimientos (para el invariante I5)
   function saldos() {
     const s = {};
     for (const m of repo.consultar('movimientos')) {

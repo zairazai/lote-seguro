@@ -1,11 +1,6 @@
-/**
- * Componente TRAZABILIDAD: rastreo y retiro de lotes (NOM-251-SSA1-2009, 6.7).
- * rastrear(loteId)  Ξ: origen, movimientos y clientes que recibieron el lote
- * retirarLote(loteId, { causa, medidas }, actor)
- *   PRE : lote no retirado ∧ causa y medidas documentadas
- *   POST (numeral 6.7.3: fecha, causa, producto, lote, primer nivel, cantidad recuperada, destino y medidas):
- *         retirado ∧ libre = calidad = reservada = 0 ∧ salidas en espera que lo usaban CANCELADAS ∧ registro de retiro
- */
+// Rastreo y retiro de lotes (NOM-251, numeral 6.7).
+// Al retirar un lote se bloquea, se cancelan sus salidas pendientes y queda
+// el registro con los datos que pide el 6.7.3, incluidos los clientes que lo recibieron.
 import { CALIDAD } from '../../dominio/tipos.js';
 import { exigir } from '../../dominio/errores.js';
 import { nombreActor } from '../auditoria/index.js';
@@ -45,7 +40,7 @@ export function crearTrazabilidad({ repo, reloj, auditoria, inventario, kardex, 
     });
   }
 
-  /** RegistrarRecuperacion PRE: 0 ≤ cantidad ≤ entregada(lote) ∧ destino final. POST: entregada → bloqueada. */
+  // Lo que regresan los clientes vuelve a bloqueado; no puede ser más de lo entregado
   function registrarRecuperacion(retiroId, d, actor) {
     const r = repo.obtener('retiros', retiroId);
     exigir(r, `Retiro no encontrado: ${retiroId}`, { estadoHttp: 404 });

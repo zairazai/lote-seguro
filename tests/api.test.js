@@ -1,4 +1,4 @@
-/** Integración: HTTP → seguridad → componentes → bitácora, con persistencia en archivo. */
+// Pruebas de punta a punta por HTTP, guardando en archivo
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

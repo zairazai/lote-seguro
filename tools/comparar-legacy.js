@@ -1,4 +1,4 @@
-/** U4 · Antes y después: npm run legacy:comparar */
+// Antes y después (U4): npm run legacy:comparar
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

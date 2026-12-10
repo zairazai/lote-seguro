@@ -30,12 +30,12 @@ Además, la certificación estadística ejecutó 5 000 casos sin fallos (secció
 
 ![Figura 8. Salida de 200 piezas repartida entre dos lotes según su caducidad.](img/salida.png)
 
-# 10. Cronograma y gestión del equipo
+# 10. Cronograma y gestión del proyecto
 
-El calendario corresponde a las fechas sugeridas por el curso. El equipo debe anotar el responsable y el avance real.
+El proyecto lo desarrolló una sola persona, Zaira Ramos, que cubrió todas las funciones: especificación, pruebas, arquitectura, reingeniería y cumplimiento. El calendario corresponde a las fechas sugeridas por el curso.
 
 <!-- w: 14,22,38,26 -->
-| Clase | Fechas | Entregable | Responsable y avance |
+| Clase | Fechas | Entregable | Avance |
 |---|---|---|---|
 | 1 | 21 a 28 de septiembre | Especificación Z | [[Completar]] |
 | 2 | 12 a 19 de octubre | Caja negra y casos de prueba | [[Completar]] |
@@ -43,13 +43,7 @@ El calendario corresponde a las fechas sugeridas por el curso. El equipo debe an
 | 4 | 23 a 30 de noviembre | Informe de reingeniería | [[Completar]] |
 | 5 | 14 a 21 de diciembre | Repositorio consolidado y defensa | [[Completar]] |
 
-<!-- w: 32,42,26 -->
-| Rol sugerido | Responsabilidad | Integrante |
-|---|---|---|
-| Líder y especificación | Coordinación y capítulo 4 | [[Nombre]] |
-| Calidad y pruebas | Capítulos 5 y 9 | [[Nombre]] |
-| Arquitectura | Capítulo 6 y aplicación | [[Nombre]] |
-| Reingeniería y cumplimiento | Capítulos 7 y 8 | [[Nombre]] |
+Como no hubo otros integrantes, la revisión por pares que pide la sala limpia se hizo con dos herramientas que no dependen del código que revisan: los 18 casos escritos a partir de la tabla de reglas y el oráculo independiente de la certificación.
 
 # 11. Conclusiones y trabajo futuro
 
@@ -97,15 +91,15 @@ El glosario del dominio está en la sección 6.1. Términos técnicos adicionale
 | *Hash* | Huella de un texto; cambia si el texto cambia |
 | COTS | Producto comercial ya desarrollado |
 
-## Anexo B. Formato de acta de equipo
+## Anexo B. Bitácora de avance
 
 <!-- w: 30,70 -->
 | Dato | Contenido |
 |---|---|
-| Fecha, lugar y asistentes | [[Completar]] |
-| Temas y acuerdos | [[Completar]] |
-| Tareas, responsables y fechas | [[Completar]] |
-| Firmas | [[Completar]] |
+| Fecha | [[Completar]] |
+| Avance logrado | [[Completar]] |
+| Problemas y decisiones | [[Completar]] |
+| Siguiente paso | [[Completar]] |
 
 ## Anexo C. Instalación y uso
 

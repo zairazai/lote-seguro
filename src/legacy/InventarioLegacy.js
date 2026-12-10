@@ -1,25 +1,16 @@
-/**
- * Módulo LEGACY DE EJEMPLO "Inventario 1.0".
- *
- * Es simulado: se escribió para este proyecto, imitando los macros de hoja de cálculo
- * que suelen usarse antes de un ERP. No proviene de una empresa real ni se usa en LoteSeguro.
- *
- * Olores: clase Dios, datos duplicados, acoplamiento a la persistencia y números mágicos.
- * Defectos:
- *   D1 ignora la caducidad            D2 no distingue calidad ni retiros (todo es "existencia")
- *   D3 ignora la temperatura          D4 toma el primer renglón, no el que caduca antes
- *   D5 permite existencias negativas  D6 no revisa folio, cliente ni cantidad
- *   D7 no pide autorización por importe
- */
+// "Inventario 1.0": sistema viejo de EJEMPLO, hecho solo para la reingeniería (U4).
+// No es de una empresa real. Imita los macros de Excel que se usan antes de un ERP.
+// Se deja así a propósito, con sus fallas: no ve caducidad, calidad, retiros ni temperatura,
+// vende en orden de captura, deja negativos y no pide autorización (D1 a D7).
 export function InventarioLegacy(guardarArchivo) {
-  this.renglones = []; // { clave, producto, cant, cad, provNombre, provTel }
+  this.renglones = [];
   this.ventas = [];
   this.guardarArchivo = guardarArchivo || function () {};
 }
 
 InventarioLegacy.prototype.alta = function (clave, producto, cant, cad, provNombre, provTel) {
   this.renglones.push({ clave: clave, producto: producto, cant: cant, cad: cad, provNombre: provNombre, provTel: provTel });
-  this.guardarArchivo(JSON.stringify(this)); // reescribe todo en cada alta
+  this.guardarArchivo(JSON.stringify(this)); // reescribe todo el archivo en cada alta
 };
 
 InventarioLegacy.prototype.vender = function (folio, cliente, producto, cant, temp) {
@@ -36,7 +27,7 @@ InventarioLegacy.prototype.vender = function (folio, cliente, producto, cant, te
       lotes.push({ clave: r.clave, cant: q });
     }
   }
-  if (falta > 0) { // lo que falte se carga al último renglón y queda en negativo
+  if (falta > 0) { // lo que falta se le resta al último renglón y queda negativo
     lotes[lotes.length - 1].cant += falta;
     for (i = 0; i < this.renglones.length; i++) if (this.renglones[i].clave == lotes[lotes.length - 1].clave) this.renglones[i].cant -= falta;
   }

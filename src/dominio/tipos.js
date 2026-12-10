@@ -1,15 +1,13 @@
-/**
- * Tipos del dominio (conjuntos de la especificación Z, docs/01-especificacion-Z.md).
- * Los códigos de movimiento siguen la numeración usual de SAP MM.
- */
+// Tipos del dominio, los mismos conjuntos de la especificación Z.
+// Los movimientos usan la numeración de SAP MM (101, 321, 601...).
 export const REGIMEN = Object.freeze(['AMBIENTE', 'REFRIGERADO', 'CONGELADO']);
 
 export const CALIDAD = Object.freeze({ EN_INSPECCION: 'EN_INSPECCION', APROBADO: 'APROBADO', RECHAZADO: 'RECHAZADO' });
 
-/** Tipos de stock en los que se reparte la cantidad recibida de un lote. */
+// En qué tipos de stock se reparte lo recibido de un lote
 export const STOCK = Object.freeze(['calidad', 'libre', 'reservada', 'bloqueada', 'entregada', 'desechada']);
 
-/** Única tabla de transiciones permitidas: ningún otro código mueve cantidades. */
+// Movimientos permitidos. RSV, LIB y DEV son propios del proyecto, no de SAP
 export const MOVIMIENTOS = Object.freeze({
   101: { de: null, a: 'calidad', texto: 'Entrada de mercancía a inspección' },
   321: { de: 'calidad', a: 'libre', texto: 'Calidad a libre utilización' },
@@ -26,9 +24,9 @@ export const RESPUESTA = Object.freeze({ OK: 'OK_CONTABILIZADA', DENEGADO: 'DENE
 
 export const ESTADO_SALIDA = Object.freeze({ EN_ESPERA: 'EN_ESPERA', CONTABILIZADA: 'CONTABILIZADA', DENEGADA: 'DENEGADA', CANCELADA: 'CANCELADA' });
 
-/** Valores de política de la empresa (configurables). */
+// Límites de la empresa
 export const POLITICA = Object.freeze({
   MAX_POR_SALIDA: 1000,
-  IMPORTE_AUTORIZACION: 50000, // pesos: por encima se requiere un supervisor
+  IMPORTE_AUTORIZACION: 50000, // en pesos
   DIAS_ALERTA: 7,
 });

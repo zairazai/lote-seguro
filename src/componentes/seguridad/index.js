@@ -1,11 +1,6 @@
-/**
- * Componente SEGURIDAD — autenticación, sesiones y control de acceso por rol.
- *
- *  - Contraseñas con scrypt + sal aleatoria (nunca en texto plano).
- *  - Sesiones con token aleatorio de 256 bits, expiración de 8 h.
- *  - Bloqueo temporal tras 5 intentos fallidos (mitiga fuerza bruta).
- *  - Mínimo privilegio: cada rol tiene sólo los permisos de su función.
- */
+// Inicio de sesión y permisos por rol.
+// Las contraseñas se guardan con scrypt, la sesión dura 8 h y tras 5 intentos
+// fallidos la cuenta se bloquea 5 minutos. Cada rol tiene solo lo que necesita.
 import crypto from 'node:crypto';
 import { ErrorDominio, exigir } from '../../dominio/errores.js';
 
@@ -47,8 +42,8 @@ export function tienePermiso(rol, permiso) {
 }
 
 export function crearSeguridad({ repo, auditoria, ahoraMs = () => Date.now() }) {
-  const sesiones = new Map(); // token -> { usuario, rol, nombre, expira }
-  const intentos = new Map(); // usuario -> { fallos, bloqueadoHasta }
+  const sesiones = new Map(); // token → datos de la sesión
+  const intentos = new Map(); // usuario → intentos fallidos
 
   function crearUsuario({ usuario, nombre, rol, password }, actor = 'sistema') {
     const u = String(usuario ?? '').trim().toLowerCase();

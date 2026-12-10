@@ -1,18 +1,6 @@
-/**
- * Componente PERSISTENCIA — implementación en memoria.
- *
- * Interfaz IRepositorio (contrato común a todas las implementaciones):
- *   obtener(coleccion, id)          -> objeto | null
- *   listar(coleccion, filtro?)      -> objeto[]   (copias)
- *   consultar(coleccion, filtro?)   -> objeto[]   (sólo lectura, sin copia)
- *   guardar(coleccion, objeto)      -> objeto   (objeto.id requerido)
- *   siguienteId(coleccion, prefijo) -> string   (p. ej. "L-000012")
- *   transaccion(fn)                 -> resultado de fn; si fn lanza, se revierte
- *   instantanea() / restaurar(datos)
- *
- * Al ser reemplazable (memoria ↔ archivo JSON ↔ futura BD relacional), los
- * componentes de negocio no saben dónde viven los datos (U3: reemplazable).
- */
+// Repositorio en memoria (es el que usan las pruebas).
+// La versión en archivo tiene los mismos métodos, por eso los componentes no saben
+// dónde se guardan los datos y se puede cambiar por una base de datos más adelante.
 
 export const COLECCIONES = Object.freeze([
   'materiales',
@@ -28,7 +16,7 @@ export const COLECCIONES = Object.freeze([
 
 const clonar = (x) => structuredClone(x);
 
-/** Congela en profundidad: lo almacenado no puede modificarse "por fuera". */
+// Se congela lo guardado para que nadie lo modifique sin pasar por guardar()
 function congelar(x) {
   if (x && typeof x === 'object' && !Object.isFrozen(x)) {
     for (const v of Object.values(x)) congelar(v);
@@ -64,10 +52,7 @@ export class RepositorioMemoria {
     return this.consultar(coleccion, filtro).map(clonar);
   }
 
-  /**
-   * Lectura sin copia para consultas de sólo lectura frecuentes (stock,
-   * invariantes, selección de lotes). Devuelve objetos congelados.
-   */
+  // Como listar(), pero sin copiar. Es más rápido y solo sirve para leer
   consultar(coleccion, filtro = null) {
     const todos = Object.values(this.#coleccion(coleccion));
     return filtro ? todos.filter(filtro) : todos;
@@ -77,7 +62,7 @@ export class RepositorioMemoria {
     if (!objeto || !objeto.id) throw new Error('El objeto a guardar requiere id');
     const col = this.#coleccion(coleccion);
     if (this.diario) {
-      // Diario de deshacer: se guarda el valor previo sólo la primera vez que se toca.
+      // Se guarda cómo estaba antes, por si hay que deshacer
       const clave = `${coleccion}\u0000${objeto.id}`;
       if (!this.diario.has(clave)) this.diario.set(clave, { coleccion, id: objeto.id, previo: col[objeto.id] });
     }
@@ -92,13 +77,10 @@ export class RepositorioMemoria {
     return `${prefijo}-${String(n).padStart(6, '0')}`;
   }
 
-  /**
-   * Ejecuta fn de forma atómica: si lanza una excepción el estado se revierte.
-   * Usa un diario de deshacer (sólo los objetos modificados), así el costo es
-   * proporcional a lo que cambia y no al tamaño de la base. Admite anidamiento.
-   */
+  // Todo o nada: si algo falla dentro de fn, se regresa cada objeto a como estaba.
+  // Solo se respalda lo que se modifica, no toda la base.
   transaccion(fn) {
-    if (this.diario) return fn(); // transacción anidada: la externa controla el commit
+    if (this.diario) return fn(); // ya hay una transacción abierta, se usa esa
     this.diario = new Map();
     const contadores = { ...this.datos.contadores };
     this.enTransaccion = true;
@@ -134,6 +116,6 @@ export class RepositorioMemoria {
     this.datos.contadores ??= {};
   }
 
-  /** Gancho para persistencia: la versión en memoria no hace nada. */
+  // En memoria no hay nada que guardar; la versión de archivo lo sobrescribe
   alCambiar() {}
 }

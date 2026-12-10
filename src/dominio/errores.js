@@ -1,4 +1,4 @@
-/** Error de dominio: una precondición del contrato no se cumplió. */
+// Error normal: el usuario pidió algo que las reglas no permiten
 export class ErrorDominio extends Error {
   constructor(mensaje, { codigo = 'PRECONDICION', estadoHttp = 400 } = {}) {
     super(mensaje);
@@ -8,7 +8,7 @@ export class ErrorDominio extends Error {
   }
 }
 
-/** Violación de invariante o postcondición: defecto del software, nunca debe ocurrir. */
+// Error grave: el programa rompió una regla propia. No debería pasar nunca
 export class ViolacionContrato extends Error {
   constructor(mensaje) {
     super(`Violación de contrato: ${mensaje}`);

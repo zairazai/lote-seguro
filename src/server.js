@@ -1,12 +1,5 @@
-/**
- * Servidor HTTP de LoteSeguro (API REST + interfaz web), sin dependencias.
- *
- *   npm start              → http://localhost:3000
- *   PORT=4000 npm start    → otro puerto
- *
- * Capa de presentación/adaptador: traduce HTTP ⇄ interfaces de los componentes.
- * No contiene reglas de negocio (éstas viven en src/componentes/*).
- */
+// Servidor web: sirve la interfaz y la API en http://localhost:3000
+// Solo recibe peticiones, revisa permisos y llama a los componentes.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,7 +35,7 @@ export function crearServidor(sistema) {
     rutas.push({ metodo, re, claves, permiso, manejador });
   };
 
-  // ---- Sesión ----
+  // --- Sesión ---
   ruta('POST', '/api/login', null, ({ cuerpo, res }) => {
     const { token, sesion } = seguridad.iniciarSesion(cuerpo.usuario, cuerpo.password);
     res.setHeader('Set-Cookie', `lote_sesion=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800`);
@@ -59,7 +52,7 @@ export function crearServidor(sistema) {
     return { ...actor, descripcionRol: ROLES[actor.rol], permisos };
   });
 
-  // ---- Inventario ----
+  // --- Inventario ---
   const sinDatos = (actor) => !['ADMIN', 'SUPERVISOR'].includes(actor.rol);
   const socios = (col) => ({ actor }) => (sinDatos(actor) ? maestros.proteger(maestros.listar(col)) : maestros.listar(col));
   ruta('GET', '/api/tablero', 'inventario.ver', () => inventario.tablero());
@@ -71,7 +64,7 @@ export function crearServidor(sistema) {
   ruta('POST', '/api/lotes/:id/desechar', 'lotes.desechar', ({ params, cuerpo, actor }) => inventario.desechar(params.id, cuerpo.destino, actor));
   ruta('POST', '/api/cierre', 'cierre.ejecutar', ({ actor }) => ({ bloqueados: inventario.cierreDiario(actor) }));
 
-  // ---- Datos maestros ----
+  // --- Maestros ---
   ruta('GET', '/api/materiales', 'inventario.ver', () => maestros.listar('materiales'));
   ruta('GET', '/api/clientes', 'inventario.ver', socios('clientes'));
   ruta('GET', '/api/proveedores', 'inventario.ver', socios('proveedores'));
@@ -80,14 +73,14 @@ export function crearServidor(sistema) {
   ruta('POST', '/api/proveedores', 'maestros.gestionar', ({ cuerpo, actor }) => maestros.registrarProveedor(cuerpo, actor));
   ruta('POST', '/api/clientes/:id/estado', 'maestros.gestionar', ({ params, cuerpo, actor }) => maestros.cambiarCliente(params.id, cuerpo.activo, actor));
 
-  // ---- Salidas (módulo crítico) ----
+  // --- Salidas ---
   ruta('GET', '/api/reglas', 'inventario.ver', () => REGLAS);
   ruta('GET', '/api/salidas', 'inventario.ver', () => salidas.listarSalidas());
   ruta('POST', '/api/salidas', 'salidas.solicitar', ({ cuerpo, actor }) => salidas.solicitarSalida(cuerpo, actor));
   ruta('POST', '/api/salidas/:id/autorizar', 'salidas.autorizar', ({ params, actor }) => salidas.autorizarSalida(params.id, actor));
   ruta('POST', '/api/salidas/:id/cancelar', 'salidas.cancelar', ({ params, cuerpo, actor }) => salidas.cancelarSalida(params.id, cuerpo.motivo, actor));
 
-  // ---- Retiros, cumplimiento, auditoría y reingeniería ----
+  // --- Retiros, cumplimiento y bitácora ---
   ruta('GET', '/api/retiros', 'inventario.ver', () => trazabilidad.listarRetiros());
   ruta('POST', '/api/lotes/:id/retirar', 'lotes.retirar', ({ params, cuerpo, actor }) => trazabilidad.retirarLote(params.id, cuerpo, actor));
   ruta('POST', '/api/retiros/:id/recuperacion', 'lotes.retirar', ({ params, cuerpo, actor }) => trazabilidad.registrarRecuperacion(params.id, cuerpo, actor));
@@ -138,7 +131,7 @@ export function crearServidor(sistema) {
     const r = rutas.find((x) => x.metodo === req.method && x.re.test(url.pathname));
     if (!r) return enviar(res, 404, { error: 'Ruta no encontrada' });
     try {
-      // Protección CSRF básica: las escrituras deben venir de la propia aplicación.
+      // Contra CSRF: todo lo que modifica datos debe traer la cabecera de la app
       if (req.method !== 'GET' && req.headers['x-loteseguro'] !== '1') {
         throw new ErrorDominio('Petición rechazada (falta cabecera de la aplicación)', { estadoHttp: 403 });
       }
@@ -162,7 +155,7 @@ export function crearServidor(sistema) {
   });
 }
 
-// ---- Arranque ----
+// --- Arranque ---
 const esPrincipal = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (esPrincipal) {
   const repo = new RepositorioJson(RUTA_DATOS);

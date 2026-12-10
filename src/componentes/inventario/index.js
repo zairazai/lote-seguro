@@ -1,14 +1,11 @@
-/**
- * Componente INVENTARIO: ciclo de vida del lote.
- *   entrada (101) → calidad → [aprobado 321] → libre → [601] → entregada
- *                           → [rechazado 350] → bloqueada → [555] → desechada
- */
+// Vida de un lote: entra a calidad (101), se libera (321) o se bloquea (350),
+// sale al cliente (601) y lo bloqueado se puede desechar (555).
 import { CALIDAD, POLITICA, STOCK } from '../../dominio/tipos.js';
 import { exigir } from '../../dominio/errores.js';
 import { esFechaValida, sumarDias } from '../../dominio/fechas.js';
 import { nombreActor } from '../auditoria/index.js';
 
-/** apto(l, m, hoy): predicado central de la especificación Z. */
+// Un lote sirve si calidad lo aprobó, no está retirado y le queda la vida útil mínima
 export function esApto(lote, material, hoy) {
   return lote.estadoCalidad === CALIDAD.APROBADO && !lote.retirado && lote.caducidad >= sumarDias(hoy, material.margenDias);
 }
@@ -20,12 +17,8 @@ export function crearInventario({ repo, reloj, auditoria, kardex }) {
     return l;
   }
 
-  /**
-   * RegistrarEntrada
-   *  PRE : material y proveedor registrados ∧ proveedor activo ∧ cantidad ∈ ℕ₁ ∧ lote de proveedor no repetido
-   *        ∧ fechaProduccion ≤ hoy < caducidad ∧ tempMin ≤ temperatura ≤ tempMax
-   *  POST: lote nuevo EN_INSPECCION con toda su cantidad en stock de calidad
-   */
+  // Entrada de mercancía (101). Se rechaza si llega caducada o fuera de temperatura;
+  // si pasa, todo el lote queda en inspección.
   function registrarEntrada(d, actor) {
     const hoy = reloj.hoy();
     const material = repo.obtener('materiales', d.materialId);
@@ -55,11 +48,7 @@ export function crearInventario({ repo, reloj, auditoria, kardex }) {
     });
   }
 
-  /**
-   * DecidirCalidad
-   *  PRE : lote EN_INSPECCION ∧ actor ≠ recibidoPor (segregación de funciones) ∧ (aprobado ⇒ caducidad ≥ hoy)
-   *  POST: aprobado ⇒ calidad → libre ;  rechazado ⇒ calidad → bloqueada
-   */
+  // Calidad aprueba (321) o rechaza (350). Quien recibió el lote no puede inspeccionarlo.
   function decidirCalidad(loteId, { aprobado, motivo }, actor) {
     const l = obtenerLote(loteId);
     exigir(l.estadoCalidad === CALIDAD.EN_INSPECCION, `El lote ${loteId} no está en inspección`);
@@ -76,7 +65,7 @@ export function crearInventario({ repo, reloj, auditoria, kardex }) {
     });
   }
 
-  /** CierreDiario: pasa a bloqueado lo caducado que siga libre o en calidad. */
+  // Cierre del día: lo que ya caducó y seguía disponible pasa a bloqueado
   function cierreDiario(actor) {
     const hoy = reloj.hoy();
     const vencidos = repo.listar('lotes', (l) => l.caducidad < hoy && l.stock.libre + l.stock.calidad > 0);
@@ -91,7 +80,7 @@ export function crearInventario({ repo, reloj, auditoria, kardex }) {
     });
   }
 
-  /** Desechar PRE: hay stock bloqueado ∧ destino documentado. POST: bloqueada → desechada. */
+  // Solo se desecha lo bloqueado, y hay que anotar a dónde va
   function desechar(loteId, destino, actor) {
     const l = obtenerLote(loteId);
     const d = String(destino ?? '').trim();
@@ -104,7 +93,7 @@ export function crearInventario({ repo, reloj, auditoria, kardex }) {
     });
   }
 
-  /** aptos(material): lotes utilizables en orden FEFO (primero el que caduca antes). Sólo consulta. */
+  // Lotes que sí se pueden entregar, del que caduca primero al último
   function lotesAptos(material, hoy = reloj.hoy()) {
     return repo.consultar('lotes', (l) => l.materialId === material.id && l.stock.libre > 0 && esApto(l, material, hoy))
       .sort((a, b) => a.caducidad.localeCompare(b.caducidad) || a.id.localeCompare(b.id));

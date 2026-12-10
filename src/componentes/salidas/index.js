@@ -1,11 +1,6 @@
-/**
- * Componente SALIDAS (MÓDULO CRÍTICO): salida de mercancía a un cliente.
- *
- * solicitarSalida({ folio?, clienteId, materialId, cantidad, temperatura }, actor)
- *   → { respuesta, regla, motivo, salidaId, importe, asignacion[] }
- *
- * Patrón: leer estado → caja clara pura → postcondiciones → transacción → invariantes.
- */
+// Módulo crítico: salida de mercancía al cliente.
+// Primero se decide (contrato.js), se revisa el resultado y luego se guarda en una
+// transacción. Si al final algún invariante falla, se deshace todo.
 import { ESTADO_SALIDA, RESPUESTA } from '../../dominio/tipos.js';
 import { ViolacionContrato, exigir } from '../../dominio/errores.js';
 import { nombreActor } from '../auditoria/index.js';
@@ -37,8 +32,8 @@ export function crearSalidas({ repo, reloj, auditoria, inventario, kardex }) {
       temperatura: numero(e.temperatura),
       aptos: material ? inventario.lotesAptos(material, hoy) : [],
     };
-    const r = evaluarSalida(ctx); // caja clara (U2)
-    verificarPostcondiciones(ctx, r, hoy); // contrato (U1), antes de tocar el estado
+    const r = evaluarSalida(ctx);
+    verificarPostcondiciones(ctx, r, hoy); // antes de tocar el inventario
 
     return repo.transaccion(() => {
       let s = null;
@@ -55,7 +50,7 @@ export function crearSalidas({ repo, reloj, auditoria, inventario, kardex }) {
       auditoria.registrar(actor, 'SALIDA_SOLICITADA', {
         salidaId: s?.id ?? null, folio, materialId: e.materialId ?? null, cantidad: e.cantidad ?? null, respuesta: r.respuesta, regla: r.regla,
       });
-      asegurarInvariantes(); // si falla, se revierte todo
+      asegurarInvariantes();
       return { ...r, salidaId: s?.id ?? null, importe: s?.importe ?? null };
     });
   }
@@ -67,11 +62,8 @@ export function crearSalidas({ repo, reloj, auditoria, inventario, kardex }) {
     return s;
   }
 
-  /**
-   * AutorizarSalida
-   *  PRE : rol(actor) = SUPERVISOR ∧ actor ≠ solicitante ∧ EN_ESPERA ∧ cliente activo ∧ lotes reservados aún aptos
-   *  POST: CONTABILIZADA ∧ lo reservado pasa a entregado
-   */
+  // Solo un supervisor que no la pidió. Se vuelve a revisar que el cliente siga activo
+  // y que los lotes reservados todavía sirvan.
   function autorizarSalida(id, actor) {
     exigir(actor?.rol === 'SUPERVISOR', 'Sólo un supervisor puede autorizar la salida', { estadoHttp: 403 });
     const s = enEspera(id);
@@ -91,7 +83,7 @@ export function crearSalidas({ repo, reloj, auditoria, inventario, kardex }) {
     });
   }
 
-  /** CancelarSalida PRE: EN_ESPERA ∧ motivo. POST: CANCELADA ∧ lo reservado vuelve a libre. */
+  // Al cancelar, lo reservado regresa a libre
   function cancelarSalida(id, motivo, actor) {
     const s = enEspera(id);
     const m = String(motivo ?? '').trim();

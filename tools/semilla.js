@@ -1,4 +1,4 @@
-/** Reinicia los datos de demostración: npm run semilla (con la aplicación cerrada). */
+// Reinicia los datos de prueba. Hay que cerrar la aplicación antes.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

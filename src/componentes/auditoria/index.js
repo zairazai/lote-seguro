@@ -1,20 +1,11 @@
-/**
- * Componente AUDITORÍA — bitácora inmutable encadenada con SHA-256.
- *
- * Cada registro guarda el hash del registro anterior; alterar o borrar uno
- * rompe la cadena y verificarCadena() lo detecta (idea de "registro
- * inmutable y auditable" de la U5.2, sin necesidad de blockchain).
- *
- * Contrato:
- *   registrar(usuario, accion, detalle)
- *     POST: #auditoria' = #auditoria + 1 ∧ ultimo'.hashPrevio = ultimo.hash
- *   verificarCadena() -> { integra: BOOLEAN, registros, rotoEn? }
- */
+// Bitácora de todo lo que pasa en el sistema.
+// Cada registro guarda el hash del anterior, así que si alguien edita o borra
+// uno, la cadena ya no cuadra y verificarCadena() lo detecta.
 import crypto from 'node:crypto';
 
 const GENESIS = '0'.repeat(64);
 
-/** Acepta un actor {usuario, rol} o un nombre de usuario. */
+// Acepta el objeto de sesión o solo el nombre de usuario
 export function nombreActor(actor) {
   if (actor && typeof actor === 'object') return actor.usuario ?? 'sistema';
   return actor ?? 'sistema';
@@ -31,7 +22,7 @@ export function crearAuditoria({ repo, reloj }) {
   }
 
   function registrar(usuario, accion, detalle = {}) {
-    // El contador del repositorio da la secuencia (y se revierte junto con las transacciones).
+    // El número sale del contador del repositorio; si la transacción falla, también regresa
     const id = repo.siguienteId('auditoria', 'A');
     const seq = Number(id.slice(2));
     const ultimo = seq > 1 ? repo.obtener('auditoria', `A-${String(seq - 1).padStart(6, '0')}`) : null;

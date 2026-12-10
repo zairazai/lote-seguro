@@ -1,8 +1,5 @@
-/**
- * Componente MAESTROS: materiales, proveedores y clientes.
- * registrarMaterial PRE: régimen válido ∧ tempMin ≤ tempMax ∧ (REFRIGERADO ⇒ tempMax ≤ 7) ∧ costo > 0 ∧ margenDias ≥ 0
- * registrarCliente / registrarProveedor PRE: RFC con formato válido y no repetido
- */
+// Catálogos de materiales, proveedores y clientes.
+// Un refrigerado no puede pasar de 7 °C (NOM-251, 5.5.2) y el RFC no se repite.
 import { REGIMEN } from '../../dominio/tipos.js';
 import { exigir } from '../../dominio/errores.js';
 
@@ -61,7 +58,7 @@ export function crearMaestros({ repo, auditoria }) {
   }
 
   const listar = (coleccion) => repo.listar(coleccion).sort((a, b) => a.id.localeCompare(b.id));
-  /** Minimización de datos: sin teléfono y con el RFC enmascarado. */
+  // Para quien no los necesita: se quita el teléfono y se tapa parte del RFC
   const proteger = (lista) => lista.map(({ telefono, ...x }) => ({ ...x, rfc: enmascararRfc(x.rfc) }));
 
   return { registrarMaterial, registrarCliente, registrarProveedor, cambiarCliente, listar, proteger };

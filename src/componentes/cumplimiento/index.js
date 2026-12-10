@@ -1,9 +1,5 @@
-/**
- * Componente CUMPLIMIENTO: convierte requisitos normativos en controles que se evalúan
- * sobre los datos reales. No sustituye una auditoría ni certifica el cumplimiento legal.
- *
- * evaluar()  Ξ: → [{ id, norma, requisito, control, cumple, revisados, hallazgos[] }]
- */
+// Revisa los datos actuales contra los requisitos elegidos de la NOM-251 y la LISR.
+// Solo consulta, no modifica nada. Ayuda a detectar problemas, pero no certifica nada.
 import { sumarDias } from '../../dominio/fechas.js';
 
 export function crearCumplimiento({ repo, reloj, auditoria, kardex }) {

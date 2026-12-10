@@ -1,18 +1,16 @@
-/**
- * Casos de CAJA NEGRA de SolicitarSalida (U2): (estado, estímulo) → (respuesta, asignación).
- * Se ejecutan contra LoteSeguro y contra el legacy de ejemplo (U4).
- */
+// Los 18 casos de caja negra de la salida. Se corren contra LoteSeguro
+// (en las pruebas) y contra el sistema viejo (en la comparación de la U4).
 import { crearSistema } from '../app.js';
 import { crearReloj, sumarDias } from '../dominio/fechas.js';
 import { InventarioLegacy } from '../legacy/InventarioLegacy.js';
 
 export const HOY = '2026-12-01';
 const ACTOR = { usuario: 'solicitante', rol: 'ALMACEN' };
-// l(cantidad, días para caducar, condición): A aprobado · I en inspección · T retirado
+// Condición del lote: A aprobado, I en inspección, T retirado
 const l = (cantidad, caduca, condicion = 'A') => ({ cantidad, caduca, condicion });
 const e = { material: 'leche', cliente: 'activo', cantidad: 10, temperatura: 4 };
 
-// leche: 0 a 7 °C, $22, margen de 5 días · camaron: −30 a −18 °C, $240, margen de 60 días
+// Leche: 0 a 7 °C, $22, margen de 5 días. Camarón: −30 a −18 °C, $240, margen de 60 días
 export const CASOS = [
   { id: 'CN-01', regla: 'R7', titulo: 'Salida normal de un solo lote', lotes: [l(100, 20)], entrada: e, esperado: 'OK_CONTABILIZADA', asignacion: [[0, 10]] },
   { id: 'CN-02', regla: 'R7', titulo: 'FEFO: sale primero lo que caduca antes', lotes: [l(100, 30), l(100, 10)], entrada: e, esperado: 'OK_CONTABILIZADA', asignacion: [[1, 10]] },
@@ -71,7 +69,7 @@ export function ejecutarModerno(caso) {
   return { ...r, sistema, paso: r.respuesta === caso.esperado && obtenida === esperada(caso, loteIds) };
 }
 
-/** Adaptador: el legacy sólo conoce existencias; un lote retirado o en inspección es un renglón más. */
+// El sistema viejo no sabe de calidad ni de retiros: para él todo lote es un renglón más
 export function ejecutarLegacy(caso) {
   const inv = new InventarioLegacy();
   const ids = caso.lotes.map((x, i) => { inv.alta(`R${i}`, caso.entrada.material, x.cantidad, sumarDias(HOY, x.caduca), 'Proveedor', ''); return `R${i}`; });
