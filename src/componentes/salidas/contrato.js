@@ -1,5 +1,5 @@
 // Reglas de la salida de mercancía. Aquí está pasada a código la especificación Z
-// (docs/01-especificacion-Z.md): las reglas R0 a R7, las postcondiciones y los invariantes.
+// (capítulo 4 del documento): las reglas R0 a R7, las postcondiciones y los invariantes.
 import { CALIDAD, ESTADO_SALIDA, POLITICA, RESPUESTA, STOCK } from '../../dominio/tipos.js';
 import { ViolacionContrato } from '../../dominio/errores.js';
 import { esApto } from '../inventario/index.js';

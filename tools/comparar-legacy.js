@@ -1,16 +1,10 @@
-// Antes y después (U4): npm run legacy:comparar
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+// Antes y después (U4): los mismos 18 casos contra el sistema viejo y contra LoteSeguro
 import { compararLegacyVsModerno } from '../src/verificacion/casosCajaNegra.js';
 
 const { filas, resumen: r } = compararLegacyVsModerno();
-const m = (x) => (x ? '✔' : '✘');
-const texto = [
-  '# Antes y después', '', 'El módulo legacy es un ejemplo simulado para este proyecto.', '',
-  '| Caso | Situación | Regla | Esperado | Inventario 1.0 | LoteSeguro 2.0 |', '|---|---|---|---|---|---|',
-  ...filas.map((f) => `| ${f.id} | ${f.titulo} | ${f.regla} | ${f.esperado} | ${f.legacy} ${m(f.legacyPasa)} | ${f.moderno} ${m(f.modernoPasa)} |`), '',
-  `**Inventario 1.0: ${r.legacyPasan} de ${r.casos}. LoteSeguro 2.0: ${r.modernoPasan} de ${r.casos}.**`,
-].join('\n');
-console.log(texto);
-fs.writeFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'evidencias', 'antes-despues.md'), `${texto}\n`);
+const marca = (ok) => (ok ? 'bien' : 'MAL ');
+console.log('Caso   Regla  Esperado          Sistema viejo           LoteSeguro');
+for (const f of filas) {
+  console.log(`${f.id}  ${f.regla}     ${f.esperado.padEnd(16)}  ${marca(f.legacyPasa)} ${f.legacy.padEnd(17)}  ${marca(f.modernoPasa)} ${f.moderno}`);
+}
+console.log(`\nSistema viejo (simulado): ${r.legacyPasan} de ${r.casos}. LoteSeguro: ${r.modernoPasan} de ${r.casos}.`);

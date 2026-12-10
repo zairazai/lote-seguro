@@ -1,9 +1,6 @@
 // Certificación estadística (U2): operaciones al azar según el perfil de uso.
 // npm run certificar → 5 000 casos · npm run certificar -- 2000 7 → otros casos y semilla
 // El perfil y los 3 minutos por operación son supuestos, no datos de una empresa real.
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { crearSistema } from '../src/app.js';
 import { crearReloj, sumarDias } from '../src/dominio/fechas.js';
 import { sembrar } from '../src/datos/semilla.js';
@@ -117,17 +114,16 @@ const mtbf = fallos ? horas / fallos : horas / 3; // sin fallos se usa la regla 
 const certificado = mtbf >= 24;
 const d = stats.SolicitarSalida;
 const texto = [
-  '# Certificación estadística de LoteSeguro 2.0', '',
+  'Certificación estadística de LoteSeguro 2.0', '',
   `Semilla ${SEMILLA}. ${N} casos de ${MINUTOS} minutos simulados: ${horas} h. El perfil de uso es un supuesto del proyecto.`, '',
   '| Operación | Probabilidad | Casos | Fallos |', '|---|---:|---:|---:|',
-  ...PERFIL.map(([op, p]) => `| ${op} | ${p.toFixed(2)} | ${stats[op].casos} | ${stats[op].fallos} |`), `| **Total** | 1.00 | **${N}** | **${fallos}** |`, '',
+  ...PERFIL.map(([op, p]) => `| ${op} | ${p.toFixed(2)} | ${stats[op].casos} | ${stats[op].fallos} |`), `| Total | 1.00 | ${N} | ${fallos} |`, '',
   `- Fiabilidad observada: R = 1 − ${fallos}/${N} = ${R.toFixed(4)}${fallos ? '' : `. Con 95 % de confianza, R ≥ ${(1 - 3 / N).toFixed(4)} (regla del tres).`}`,
   fallos ? `- MTBF = ${horas}/${fallos} = ${mtbf.toFixed(1)} h (requisito: 24 h).` : `- Sin fallos en ${horas} h simuladas. Con 95 % de confianza, MTBF ≥ ${mtbf.toFixed(1)} h (requisito: 24 h).`,
   '- Los seis invariantes se verificaron después de cada caso.', '',
   '| Sistema | Salidas solicitadas | Fallos | R |', '|---|---:|---:|---:|',
   `| Inventario 1.0 (legacy de ejemplo) | ${legacy.casos} | ${legacy.fallos} | ${(1 - legacy.fallos / legacy.casos).toFixed(2)} |`, `| LoteSeguro 2.0 | ${d.casos} | ${d.fallos} | ${(1 - d.fallos / d.casos).toFixed(2)} |`, '',
-  `**Dictamen: ${certificado ? 'CERTIFICADO' : 'NO CERTIFICADO'}.**`, ...detalle.map((x) => `- ${x}`),
+  `Dictamen: ${certificado ? 'CERTIFICADO' : 'NO CERTIFICADO'}.`, ...detalle.map((x) => `- ${x}`),
 ].join('\n');
 console.log(`${texto}\n\n(${((Date.now() - inicio) / 1000).toFixed(1)} s)`);
-if (!process.env.SIN_REPORTE) fs.writeFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'evidencias', 'certificacion.md'), `${texto}\n`);
 process.exitCode = certificado ? 0 : 1;
